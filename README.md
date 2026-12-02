@@ -2,7 +2,7 @@
 Laboratory works from Web programing subject
 ## Виконав: М'якуш Андрій (ІР-21)
 
-# lab9: Implement interaction with REST API server
+# lab10: Redux: Cart page (shopping cart)
 
 To launch use 
 ```bash

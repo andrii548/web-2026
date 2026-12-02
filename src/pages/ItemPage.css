@@ -295,6 +295,18 @@
   line-height: 1.5;
 }
 
+.order-conf-link {
+  display: inline-block;
+  margin-left: 4px;
+  font-weight: 700;
+  color: #047857;
+  text-decoration: underline;
+}
+
+.order-conf-link:hover {
+  color: #064e3b;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

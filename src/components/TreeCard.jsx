@@ -24,7 +24,7 @@ function TreeCard({ tree }) {
       <p className="tree-card-price">{formatPrice(tree.price)}</p>
 
       <PrimaryButton to={`/catalog/${tree.id}`} fullWidth>
-        View more
+        Детальніше
       </PrimaryButton>
     </article>
   );

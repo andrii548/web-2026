@@ -1,35 +1,23 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { getTrees } from '../api/treesApi';
-import initialTrees from '../data/trees';
+import { createContext, useContext, useState } from 'react';
 
 const TreesContext = createContext(null);
 
+const DEFAULT_FILTERS = { query: '', material: 'all', height: 'all', sort: '' };
+
+
 export function TreesProvider({ children }) {
-  const [trees, setTrees] = useState(initialTrees);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
-  const fetchTrees = useCallback(async (params = {}) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await getTrees(params);
-      setTrees(data);
-      return data;
-    } catch (err) {
-      setError(err.message || 'Помилка завантаження даних');
-      return initialTrees;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  function changeFilter(name, value) {
+    setFilters((current) => ({ ...current, [name]: value }));
+  }
 
-  useEffect(() => {
-    fetchTrees();
-  }, [fetchTrees]);
+  function resetFilters() {
+    setFilters(DEFAULT_FILTERS);
+  }
 
   return (
-    <TreesContext.Provider value={{ trees, setTrees, loading, error, refreshTrees: fetchTrees }}>
+    <TreesContext.Provider value={{ filters, changeFilter, resetFilters }}>
       {children}
     </TreesContext.Provider>
   );

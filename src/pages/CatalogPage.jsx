@@ -4,6 +4,7 @@ import Select from '../components/Select';
 import PrimaryButton from '../components/PrimaryButton';
 import TreeList from '../components/TreeList';
 import Loader from '../components/Loader';
+import { useTrees } from '../context/TreesContext';
 import { getTrees } from '../api/treesApi';
 import { MATERIAL_OPTIONS, HEIGHT_OPTIONS } from '../utils/filterTrees';
 import './CatalogPage.css';
@@ -22,10 +23,8 @@ function CatalogPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [query, setQuery] = useState('');
-  const [material, setMaterial] = useState('all');
-  const [height, setHeight] = useState('all');
-  const [sort, setSort] = useState('');
+  const { filters, changeFilter, resetFilters } = useTrees();
+  const { query, material, height, sort } = filters;
 
   const debounceTimerRef = useRef(null);
 
@@ -48,29 +47,14 @@ function CatalogPage() {
   }, []);
 
   useEffect(() => {
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
+  const timer = setTimeout(() => {
+    fetchCatalogTrees(query, material, height, sort);
+  }, 250);
 
-    debounceTimerRef.current = setTimeout(() => {
-      fetchCatalogTrees(query, material, height, sort);
-    }, 250);
-
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
-  }, [query, material, height, sort, fetchCatalogTrees]);
+  return () => clearTimeout(timer);
+}, [query, material, height, sort, fetchCatalogTrees]);
 
   const isFiltered = query !== '' || material !== 'all' || height !== 'all' || sort !== '';
-
-  function resetFilters() {
-    setQuery('');
-    setMaterial('all');
-    setHeight('all');
-    setSort('');
-  }
 
   return (
     <div className="page catalog-page">
@@ -80,25 +64,25 @@ function CatalogPage() {
         <div className="catalog-search">
           <SearchInput
             value={query}
-            onChange={setQuery}
+            onChange={(value) => changeFilter('query', value)}
             placeholder="Пошук за назвою або матеріалом..."
           />
         </div>
         <Select
           value={material}
-          onChange={setMaterial}
+          onChange={(value) => changeFilter('material', value)}
           options={MATERIAL_OPTIONS}
           label="Матеріал"
         />
         <Select
           value={height}
-          onChange={setHeight}
+          onChange={(value) => changeFilter('height', value)}
           options={HEIGHT_OPTIONS}
           label="Висота"
         />
         <Select
           value={sort}
-          onChange={setSort}
+          onChange={(value) => changeFilter('sort', value)}
           options={SORT_OPTIONS}
           label="Сортування"
         />

@@ -19,7 +19,7 @@ function HomePage() {
       {hasMore && (
         <div className="home-more">
           <PrimaryButton onClick={() => setVisibleCount((count) => count + TILES_STEP)}>
-            View more
+            Показати ще
           </PrimaryButton>
         </div>
       )}

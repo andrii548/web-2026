@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import TreeImage from '../components/TreeImage';
 import PrimaryButton from '../components/PrimaryButton';
 import Loader from '../components/Loader';
 import { getTreeById } from '../api/treesApi';
+import { addToCart } from '../redux/actions';
 import { formatPrice, treeImageSize } from '../utils/format';
 import './ItemPage.css';
 
@@ -23,6 +25,7 @@ const ADDON_OPTIONS = [
 
 function ItemPage() {
   const { id } = useParams();
+  const dispatch = useDispatch();
 
   const [tree, setTree] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -103,6 +106,24 @@ function ItemPage() {
   const totalPrice = unitPrice * quantity;
 
   function handleAddToCart() {
+    dispatch(
+      addToCart({
+        id: `${tree.id}-${currentHeight}-${currentStand.id}-${currentAddon.id}`,
+        treeId: tree.id,
+        manufacturer: tree.manufacturer,
+        material: tree.material,
+        imageUrl: tree.imageUrl,
+        colors: tree.colors,
+        snow: tree.snow,
+        tint: tree.tint,
+        height: currentHeight,
+        stand: currentStand.name,
+        addon: currentAddon.name,
+        price: unitPrice,
+        quantity,
+      })
+    );
+
     setOrderConfirmed({
       manufacturer: tree.manufacturer,
       height: currentHeight,
@@ -261,11 +282,12 @@ function ItemPage() {
 
             {orderConfirmed && (
               <div className="order-confirmation-toast" role="alert">
-                <p className="order-conf-title">✓ Товар з обраними параметрами обрано!</p>
+                <p className="order-conf-title">✓ Товар додано до кошика!</p>
                 <p className="order-conf-details">
                   Ялинка: <strong>{orderConfirmed.manufacturer}</strong> ({orderConfirmed.height} см),{' '}
                   підставка: <em>{orderConfirmed.stand}</em>, опція: <em>{orderConfirmed.addon}</em>,{' '}
-                  кількість: {orderConfirmed.quantity} шт. на суму <strong>{formatPrice(orderConfirmed.totalPrice)}</strong>.
+                  кількість: {orderConfirmed.quantity} шт. на суму <strong>{formatPrice(orderConfirmed.totalPrice)}</strong>.{' '}
+                  <Link to="/cart" className="order-conf-link">Перейти до кошика →</Link>
                 </p>
               </div>
             )}
